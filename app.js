@@ -25,6 +25,40 @@ function cell(t){var p=t.dataset.c.split("-"),r=CM[t.dataset.c],hi=stage.querySe
  hi.textContent=p[1]+" "+MF[p[0]-1]+(r?" · "+(Math.round(r[2]/6)/10)+" ч эфира · "+f(r[3])+" сообщ.":" · эфира не было")}
 function recolor(){var L=lvls(met),mx=mxr();[].forEach.call(stage.querySelectorAll(".hm i"),function(i){var p=i.dataset.c.split("-");i.className=cc(+p[0],+p[1],met,L,mx)});
  [].forEach.call(stage.querySelectorAll(".chip"),function(c){c.classList.toggle("sel",c.dataset.a==="m"+met)})}
+
+function ql(q){return q.toLowerCase().trim().replace(/^@/,"")}
+function eq(k,q){if(k.length!==q.length)return false;for(var i=0;i<k.length;i++){if(k[i]!==q[i]&&!(k[i]==="#"&&"hklmn".indexOf(q[i])>-1))return false}return true}
+function pre(k,q){if(k.length<q.length)return false;return eq(k.slice(0,q.length),q)}
+var VL=(window.VW&&VW.list)||[],lastRes=null;
+function pct(r,t){return Math.max(1,Math.round(100*r/t))}
+function find(){var fi=stage.querySelector("#fi"),out=stage.querySelector("#fr");if(!fi||!out)return;var raw=fi.value.trim(),q=ql(raw);lastRes=null;
+ if(q.length<2){out.innerHTML="";return}
+ if(VW.bots.indexOf(q)>-1){out.innerHTML='<div class="rn">'+e(raw)+'</div><div class="sm">Ты бот. Респект за стаж, но в зачёт не идёшь.</div>';return}
+ var hit=VL.filter(function(x){return eq(x[1],q)})[0];
+ if(!hit){var sg=VL.filter(function(x){return pre(x[1],q)}).slice(0,5);
+  out.innerHTML=sg.length?'<div class="sm">Может, это ты?</div><div class="sg">'+sg.map(function(x){return '<button class="chip" data-a="pick" data-n="'+e(x[0])+'">'+e(x[0])+'</button>'}).join("")+'</div>':(q.length>2?'<div class="sm">Не нашли «'+e(raw)+'» в топ-250 ни по времени, ни по сообщениям. Значит, ты тихий наблюдатель или совсем новенький. Чат всё равно без тебя не тот.</div>':"");return}
+ var T=VW.tot,r={nick:raw,ur:hit[2],um:hit[3],mr:hit[4],mc:hit[5],aw:W.awards.filter(function(a){return eq(hit[1],a[1].toLowerCase())})};lastRes=r;
+ var h='<div class="rn">'+e(raw)+'</div><div class="rg">';
+ if(r.ur)h+='<div><b>#'+r.ur+'</b><span>по времени · '+Math.floor(r.um/60)+' ч '+(r.um%60)+' мин<br>впереди '+(100-pct(r.ur,T.up)+0)+'% зрителей</span></div>';
+ if(r.mr)h+='<div><b>#'+r.mr+'</b><span>по сообщениям · '+f(r.mc)+'<br>впереди '+(100-pct(r.mr,T.msg)+0)+'% зрителей</span></div>';
+ h+='</div>';
+ if(r.aw.length)h+='<div class="sm">Награды: '+r.aw.map(function(a){return e(a[0])}).join(", ")+'</div>';
+ else if(!r.ur||!r.mr)h+='<div class="sm">'+(r.ur?"В топ-250 по сообщениям тебя нет: ты больше слушаешь, чем пишешь.":"В топ-250 по времени тебя нет: ты заходишь не часто, но метко.")+'</div>';
+ out.innerHTML=h+'<button class="btn" data-a="card">Сохранить карточку</button>'}
+function card(){var r=lastRes;if(!r)return;var c=document.createElement("canvas");c.width=1080;c.height=1350;var x=c.getContext("2d");
+ (document.fonts&&document.fonts.load?document.fonts.load("900 60px Unbounded"):Promise.resolve()).then(function(){
+ x.fillStyle="#0a0a0a";x.fillRect(0,0,1080,1350);x.fillStyle="#c6ff3d";x.fillRect(0,0,1080,120);
+ x.fillStyle="#0a0a0a";x.font="900 44px Unbounded,Arial,sans-serif";x.fillText("SMITOK WRAPPED "+W.year,60,78);
+ x.fillStyle="#f2efe6";var s=130;x.font="900 "+s+"px Unbounded,Arial,sans-serif";while(x.measureText(r.nick).width>960&&s>40){s-=6;x.font="900 "+s+"px Unbounded,Arial,sans-serif"}x.fillText(r.nick,60,360);
+ var y=520;function blk(big,lab){x.fillStyle="#c6ff3d";x.font="900 170px Unbounded,Arial,sans-serif";x.fillText(big,60,y);x.fillStyle="#f2efe6";x.font="500 40px Unbounded,Arial,sans-serif";x.fillText(lab,60,y+70);y+=260}
+ if(r.ur)blk("#"+r.ur,"по времени в эфире · "+Math.floor(r.um/60)+" ч");
+ if(r.mr)blk("#"+r.mr,"по сообщениям · "+f(r.mc));
+ if(r.aw.length){x.fillStyle="#ff4d2e";x.font="900 44px Unbounded,Arial,sans-serif";x.fillText(r.aw[0][0].toUpperCase(),60,y)}
+ x.fillStyle="#8d8a80";x.font="500 36px Unbounded,Arial,sans-serif";x.fillText("I always come back · twitch.tv/"+W.handle,60,1280);
+ c.toBlob(function(b){var fn="smitok-wrapped-"+r.nick+".png",file=new File([b],fn,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){})}else{var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove()}})})}
+document.addEventListener("input",function(ev){if(ev.target.id==="fi")find()});
+document.addEventListener("keydown",function(k){if(k.target.tagName==="INPUT"&&k.key==="Enter"){k.target.blur()}},true);
 var S=[];
 S.push({t:"ink",d:7000,h:function(){var ph="I always come back ✦ молдавский агент ✦ "+W.handle+" ✦ ";
  return '<div class="tag r">twitch.tv/'+W.handle+' · итоги года</div><h1 class="r">Smitok<em>wrapped</em>'+W.year+'</h1>'+star.replace('class="dd','style="right:5cqw;top:19%" class="dd')+'<div class="stk r" style="left:7cqw;bottom:26%">молдавский агент на связи</div><div class="run"><b>'+ph.repeat(6)+'</b></div><div class="hint">тапай вправо, жми и держи, чтобы стопнуть</div>'}});
@@ -41,11 +75,11 @@ S.push({t:"ink",d:8500,h:function(){return P("Живут в эфире")+rows(W.
 S.push({t:"hot",d:8500,h:function(){return P("Не могут молчать")+rows(W.msg,"сообщ.")+T("Топ по числу сообщений, лидерборд канала.")}});
 function aw(a){return '<div class="aw r"><b>'+e(a[0])+'</b><div class="nk" style="font-size:'+(a[1].length>16?4.4:7)+'cqw">'+e(a[1])+'</div><p>'+e(a[2])+'</p></div>'}
 for(var q=0;q<W.awards.length;q+=3){(function(q){S.push({t:q?"blue":"lime",d:8500,h:function(){return P(q?"Награды · часть 2":"Золотой агент · награды")+W.awards.slice(q,q+3).map(aw).join("")}})})(q)}
+if(VL.length)S.push({t:"lime",d:600000,h:function(){return P("Для каждого из вас")+B("Найди себя","w")+'<input class="fi r" id="fi" placeholder="твой ник на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ник на Twitch"><div id="fr" class="r"></div>'+T("Лидерборд канала (WizeBot), топ-250 по времени и по сообщениям. Боты не в зачёте.")}});
 if(W.clips&&W.clips.length)S.push({t:"ink",d:9000,h:function(){return P("Клипы года")+W.clips.slice(0,4).map(function(c){return '<a class="clip r" target="_blank" rel="noopener" href="'+e(c.url)+'">'+(c.thumb?'<img src="'+e(c.thumb)+'" alt="">':'<div></div>')+'<div><b>'+e(c.title)+'</b><br><span>'+f(c.views||0)+' просмотров</span></div></a>'}).join("")}});
 (W.memories||[]).forEach(function(m){S.push({t:"ink",d:m.d||15000,h:function(){
  var v=m.slug?'<iframe class="vf" style="top:16%;height:54%" src="https://clips.twitch.tv/embed?clip='+encodeURIComponent(m.slug)+'&parent='+location.hostname+'&autoplay=true&muted=true" allowfullscreen></iframe>':'<video class="vf" src="'+e(m.src)+'" preload="auto" loop playsinline></video>';
  return '<div class="vw">'+v+'<div class="vs"></div></div><span class="pill r vt">Воспоминание</span><div class="vc r">'+e(m.title||"")+'</div>'+(m.src?'<div class="vb r"><span>Звук</span><input class="vl" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость"></div>':'')}})});
-S.push({t:"lime",d:120000,h:function(){return P("Найди себя")+'<div class="big r" style="color:#0a0a0a;font-size:10cqw">Ты вообще в чате был?</div><input class="fi r" id="nick" type="text" placeholder="твой ник на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn r" data-a="find">Проверить</button><div class="res r" id="res"></div>'}});
 S.push({t:"hot",d:60000,h:function(){return '<h1 class="r" style="color:#0a0a0a">I always<em style="-webkit-text-stroke-color:#0a0a0a">come back</em></h1>'+T("Спасибо, что были в чате. Это ваш год, а не только его.")+'<button class="btn r" data-a="share">Скинуть другу</button><button class="btn g r" data-a="again">Смотреть заново</button>'+star.replace('class="dd','style="right:6cqw;top:16%;color:#0a0a0a" class="dd')}});
 bar.innerHTML=S.map(function(){return "<i><u></u></i>"}).join("");
 var cur=-1,busy=false,held=false,ht,vol=1;
@@ -78,18 +112,11 @@ app.addEventListener("pointerup",function(ev){var was=held;held=false;rel();if(w
  if(t&&t.dataset.c){cell(t);return}if(t&&t.dataset.a){act(t);return}if(t)return;
  var r=app.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
  go(x<r.width*.3?cur-1:cur+1,x,y)});
-function find(){var n=(document.getElementById("nick").value||"").trim().toLowerCase().replace(/^@/,""),o=document.getElementById("res");if(!n){o.textContent="Впиши ник, не стесняйся.";return}
- if((W.bots||[]).indexOf(n)>-1){o.textContent="@"+n+", ты бот. Мы тебя вычислили. Часов у тебя много, но в зачёт нельзя.";return}
- var B=W.board||{time:[],msg:[]},r=[];
- function g(l){for(var i=0;i<l.length;i++)if(l[i][0]===n)return [i+1,l[i][1]]}
- var t=g(B.time),m=g(B.msg);
- if(t)r.push("№"+t[0]+" по времени в эфире: "+f(t[1])+" ч");if(m)r.push("№"+m[0]+" по сообщениям: "+f(m[1]));
- o.innerHTML=r.length?"@"+e(n)+"<br>"+r.join("<br>"):"@"+e(n)+" в топ-"+B.msg.length+" не попал. Но ты в чате, а это уже уважение. Пиши больше, сиди дольше.";}
 app.addEventListener("pointerover",function(ev){var c=ev.target.closest&&ev.target.closest("[data-c]");if(c&&ev.pointerType==="mouse")cell(c)});
-function act(t){if(/^m[23]$/.test(t.dataset.a)){met=+t.dataset.a[1];recolor();return}if(t.dataset.a==="find"){find();return}if(t.dataset.a==="again"){go(0);return}
+function act(t){if(t.dataset.a==="pick"){var i=stage.querySelector("#fi");i.value=t.dataset.n;find();return}if(t.dataset.a==="card"){card();return}if(/^m[23]$/.test(t.dataset.a)){met=+t.dataset.a[1];recolor();return}if(t.dataset.a==="again"){go(0);return}
  if(t.dataset.a==="snd"){var v=stage.querySelector("video");if(v){v.muted=!v.muted;t.textContent=v.muted?"Включить звук":"Выключить звук"}return}
  var u=location.href.split("#")[0];
  try{if(navigator.share){navigator.share({title:"Smitok Wrapped "+W.year,url:u});return}navigator.clipboard.writeText(u).then(function(){t.textContent="Ссылка скопирована"})}catch(x){t.textContent="Скопируй ссылку из адресной строки"}}
-document.addEventListener("keydown",function(k){if(k.target.id==="nick"){if(k.key==="Enter")find();return}if(k.key==="ArrowRight"||k.key===" ")go(cur+1);if(k.key==="ArrowLeft")go(cur-1)});
+document.addEventListener("keydown",function(k){if(k.target.tagName==="INPUT")return;if(k.key==="ArrowRight"||k.key===" ")go(cur+1);if(k.key==="ArrowLeft")go(cur-1)});
 go(0);
 })();

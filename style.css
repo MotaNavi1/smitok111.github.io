@@ -88,3 +88,11 @@ video.vf{object-fit:contain}
 .chip{font:inherit;font-weight:900;font-size:3cqw;padding:.7em 1.2em;border:.5cqw solid currentColor;background:none;color:inherit;text-transform:uppercase;cursor:pointer}
 .chip.sel{background:var(--fg);color:var(--bg)}
 .hi{min-height:9cqw;color:var(--ac);opacity:1;font-weight:900}
+.fi{font:inherit;font-weight:900;font-size:5cqw;padding:.8em .9em;border:.6cqw solid currentColor;background:transparent;color:inherit;width:100%;outline:0;border-radius:0;user-select:text}
+.fi::placeholder{color:inherit;opacity:.45}
+.rn{font-weight:900;font-size:8cqw;overflow-wrap:anywhere;line-height:1}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:2cqw 0}
+.rg b{display:block;font-size:12cqw;line-height:1;color:var(--ac)}
+.rg span{font-size:2.9cqw;line-height:1.35}
+.sg{display:flex;flex-wrap:wrap;gap:2cqw;margin-top:2cqw}
+#fr .sm{margin-top:2cqw}
