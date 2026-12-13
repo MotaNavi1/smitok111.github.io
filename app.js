@@ -27,23 +27,24 @@ function recolor(){var L=lvls(met),mx=mxr();[].forEach.call(stage.querySelectorA
  [].forEach.call(stage.querySelectorAll(".chip"),function(c){c.classList.toggle("sel",c.dataset.a==="m"+met)})}
 
 function ql(q){return q.toLowerCase().trim().replace(/^@/,"")}
-function eq(k,q){if(k.length!==q.length)return false;for(var i=0;i<k.length;i++){if(k[i]!==q[i]&&!(k[i]==="#"&&"hklmn".indexOf(q[i])>-1))return false}return true}
-function pre(k,q){if(k.length<q.length)return false;return eq(k.slice(0,q.length),q)}
+function rx(k){return new RegExp("^"+k.replace(/#/g,".{1,3}")+"$")}
+function eq(k,q){return k.indexOf("#")<0?k===q:rx(k).test(q)}
+function pre(k,q){return k.indexOf("#")<0&&k.indexOf(q)===0}
 var VL=(window.VW&&VW.list)||[],lastRes=null;
-function pct(r,t){return Math.max(1,Math.round(100*r/t))}
+function ahead(r,t){return Math.floor(100*(t-r)/t)}
 function find(){var fi=stage.querySelector("#fi"),out=stage.querySelector("#fr");if(!fi||!out)return;var raw=fi.value.trim(),q=ql(raw);lastRes=null;
  if(q.length<2){out.innerHTML="";return}
  if(VW.bots.indexOf(q)>-1){out.innerHTML='<div class="rn">'+e(raw)+'</div><div class="sm">Ты бот. Респект за стаж, но в зачёт не идёшь.</div>';return}
- var hit=VL.filter(function(x){return eq(x[1],q)})[0];
- if(!hit){var sg=VL.filter(function(x){return pre(x[1],q)}).slice(0,5);
-  out.innerHTML=sg.length?'<div class="sm">Может, это ты?</div><div class="sg">'+sg.map(function(x){return '<button class="chip" data-a="pick" data-n="'+e(x[0])+'">'+e(x[0])+'</button>'}).join("")+'</div>':(q.length>2?'<div class="sm">Не нашли «'+e(raw)+'» в топ-250 ни по времени, ни по сообщениям. Значит, ты тихий наблюдатель или совсем новенький. Чат всё равно без тебя не тот.</div>':"");return}
- var T=VW.tot,r={nick:raw,ur:hit[2],um:hit[3],mr:hit[4],mc:hit[5],aw:W.awards.filter(function(a){return eq(hit[1],a[1].toLowerCase())})};lastRes=r;
+ var hit=VL.filter(function(x){return eq(x[0],q)})[0];
+ if(!hit){var sg=VL.filter(function(x){return pre(x[0],q)}).slice(0,5);
+  out.innerHTML=sg.length?'<div class="sm">Может, это ты?</div><div class="sg">'+sg.map(function(x){return '<button class="chip" data-a="pick" data-n="'+e(x[0])+'">'+e(x[0])+'</button>'}).join("")+'</div>':(q.length>2?'<div class="sm">«'+e(raw)+'» нет в лидерборде: ни в чате, ни в эфире он не засветился. Проверь, правильно ли написан ник.</div>':"");return}
+ var T=VW.tot,r={nick:raw,ur:hit[1],um:hit[2],mr:hit[3],mc:hit[4],aw:W.awards.filter(function(a){return a[1].toLowerCase().split(/[^a-z0-9_]+/).some(function(t){return t&&eq(hit[0],t)})})};lastRes=r;
  var h='<div class="rn">'+e(raw)+'</div><div class="rg">';
- if(r.ur)h+='<div><b>#'+r.ur+'</b><span>по времени · '+Math.floor(r.um/60)+' ч '+(r.um%60)+' мин<br>впереди '+(100-pct(r.ur,T.up)+0)+'% зрителей</span></div>';
- if(r.mr)h+='<div><b>#'+r.mr+'</b><span>по сообщениям · '+f(r.mc)+'<br>впереди '+(100-pct(r.mr,T.msg)+0)+'% зрителей</span></div>';
+ if(r.ur)h+='<div><b>#'+r.ur+'</b><span>по времени · '+Math.floor(r.um/60)+' ч '+(r.um%60)+' мин<br>впереди '+ahead(r.ur,T.up)+'% зрителей</span></div>';
+ if(r.mr)h+='<div><b>#'+r.mr+'</b><span>по сообщениям · '+f(r.mc)+'<br>впереди '+ahead(r.mr,T.msg)+'% зрителей</span></div>';
  h+='</div>';
  if(r.aw.length)h+='<div class="sm">Награды: '+r.aw.map(function(a){return e(a[0])}).join(", ")+'</div>';
- else if(!r.ur||!r.mr)h+='<div class="sm">'+(r.ur?"В топ-250 по сообщениям тебя нет: ты больше слушаешь, чем пишешь.":"В топ-250 по времени тебя нет: ты заходишь не часто, но метко.")+'</div>';
+ else if(!r.ur||!r.mr)h+='<div class="sm">'+(r.ur?"Сообщений нет: ты чистый слушатель.":"В эфире меньше 15 минут: заглянул(а) на огонёк.")+'</div>';
  out.innerHTML=h+'<button class="btn" data-a="card">Сохранить карточку</button>'}
 function card(){var r=lastRes;if(!r)return;var c=document.createElement("canvas");c.width=1080;c.height=1350;var x=c.getContext("2d");
  (document.fonts&&document.fonts.load?document.fonts.load("900 60px Unbounded"):Promise.resolve()).then(function(){
@@ -75,7 +76,7 @@ S.push({t:"ink",d:8500,h:function(){return P("Живут в эфире")+rows(W.
 S.push({t:"hot",d:8500,h:function(){return P("Не могут молчать")+rows(W.msg,"сообщ.")+T("Топ по числу сообщений, лидерборд канала.")}});
 function aw(a){return '<div class="aw r"><b>'+e(a[0])+'</b><div class="nk" style="font-size:'+(a[1].length>16?4.4:7)+'cqw">'+e(a[1])+'</div><p>'+e(a[2])+'</p></div>'}
 for(var q=0;q<W.awards.length;q+=3){(function(q){S.push({t:q?"blue":"lime",d:8500,h:function(){return P(q?"Награды · часть 2":"Золотой агент · награды")+W.awards.slice(q,q+3).map(aw).join("")}})})(q)}
-if(VL.length)S.push({t:"lime",d:600000,h:function(){return P("Для каждого из вас")+B("Найди себя","w")+'<input class="fi r" id="fi" placeholder="твой ник на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ник на Twitch"><div id="fr" class="r"></div>'+T("Лидерборд канала (WizeBot), топ-250 по времени и по сообщениям. Боты не в зачёте.")}});
+if(VL.length)S.push({t:"lime",d:600000,h:function(){return P("Для каждого из вас")+B("Найди себя","w")+'<input class="fi r" id="fi" placeholder="твой ник на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ник на Twitch"><div id="fr" class="r"></div>'+T("Лидерборд канала (WizeBot): весь список, 737 зрителей по времени и 1&nbsp;811 по сообщениям. Боты не в зачёте.")}});
 if(W.clips&&W.clips.length)S.push({t:"ink",d:9000,h:function(){return P("Клипы года")+W.clips.slice(0,4).map(function(c){return '<a class="clip r" target="_blank" rel="noopener" href="'+e(c.url)+'">'+(c.thumb?'<img src="'+e(c.thumb)+'" alt="">':'<div></div>')+'<div><b>'+e(c.title)+'</b><br><span>'+f(c.views||0)+' просмотров</span></div></a>'}).join("")}});
 (W.memories||[]).forEach(function(m){S.push({t:"ink",d:m.d||15000,h:function(){
  var v=m.slug?'<iframe class="vf" style="top:16%;height:54%" src="https://clips.twitch.tv/embed?clip='+encodeURIComponent(m.slug)+'&parent='+location.hostname+'&autoplay=true&muted=true" allowfullscreen></iframe>':'<video class="vf" src="'+e(m.src)+'" preload="auto" loop playsinline></video>';
